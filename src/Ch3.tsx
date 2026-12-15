@@ -55,7 +55,7 @@ export const Ch3: React.FC = () => {
   const s6 = [S('3-12').start, S('3-16').start];
   const s7 = [S('3-16').start, S('3-17').start];
   const s8 = [S('3-17').start, tl.total];
-  const v = (r: number[]) => window_(t, r[0], r[1], 0.5);
+  const v = (r: number[]) => Math.min(appear(t, r[0], 0.4), 1 - appear(t, r[1] - 0.3, 0.3));
   const hubY = 420;
 
   return (
@@ -154,9 +154,11 @@ export const Ch3: React.FC = () => {
               {id: '3-15', cap: 'リレーは、誰でも運営できる'},
             ].map((c, i) => {
               const cx = 380 + i * 580, a = appear(t, S(c.id).start, 0.7);
+              
               return (
-                <g key={c.id} opacity={a} transform={`translate(0,${(1 - a) * 30})`}>
-                  <rect x={cx - 250} y={330} width={500} height={420} rx={22} fill="#16122A" stroke={C.line} strokeWidth={2} />
+                <g key={c.id}>
+                  <rect x={cx - 250} y={330} width={500} height={420} rx={22} fill="#16122A" stroke={C.line} strokeWidth={2} opacity={0.35 + 0.65 * a} />
+                  <g opacity={a} transform={`translate(0,${(1 - a) * 30})`}>
                   {i === 0 && (
                     <g>
                       <rect x={cx - 60} y={430} width={120} height={120} rx={14} fill="none" stroke={C.dim} strokeWidth={4} />
@@ -167,6 +169,7 @@ export const Ch3: React.FC = () => {
                   {i === 1 && <Envelope x={cx} y={490} s={1.7} seal={appear(t, S(c.id).start + 0.7, 0.5)} />}
                   {i === 2 && [-110, 0, 110].map((dx, k) => <Hex key={k} x={cx + dx} y={490 + (k === 1 ? -36 : 30)} r={44} o={appear(t, S(c.id).start + 0.3 + k * 0.35)} />)}
                   <T x={cx} y={690} size={34}>{c.cap}</T>
+                  </g>
                 </g>
               );
             })}

@@ -42,6 +42,18 @@ export const Background: React.FC = () => {
   );
 };
 
+/** 長い文は、真ん中に近い読点で2行に分ける（語の途中で折れないようにする）。 */
+export const splitSub = (text: string): string[] => {
+  if (text.length <= 34) return [text];
+  const half = text.length / 2;
+  let best = -1;
+  for (let i = 0; i < text.length - 1; i++) {
+    if ('、。'.includes(text[i]) && (best < 0 || Math.abs(i + 1 - half) < Math.abs(best - half))) best = i + 1;
+  }
+  if (best < 0) best = Math.round(half);
+  return [text.slice(0, best), text.slice(best)];
+};
+
 export const Subtitle: React.FC<{tl: Timeline}> = ({tl}) => {
   const t = useSec();
   const cur = tl.sentences.find((s) => t >= s.start - 0.05 && t <= s.end + 0.25);
@@ -51,11 +63,13 @@ export const Subtitle: React.FC<{tl: Timeline}> = ({tl}) => {
     <div style={{position: 'absolute', left: 0, right: 0, bottom: 64, display: 'flex', justifyContent: 'center', opacity: o}}>
       <div
         style={{
-          maxWidth: 1700, textWrap: 'balance' as const, padding: '14px 36px', borderRadius: 14, background: 'rgba(11,10,20,0.72)',
+          maxWidth: 1700, padding: '14px 36px', borderRadius: 14, background: 'rgba(11,10,20,0.72)',
           color: C.text, fontFamily: FONT, fontSize: 44, lineHeight: 1.45, textAlign: 'center', fontWeight: 500,
         }}
       >
-        {cur.text}
+        {splitSub(cur.text).map((l, i) => (
+          <div key={i} style={{whiteSpace: 'nowrap'}}>{l}</div>
+        ))}
       </div>
     </div>
   );
