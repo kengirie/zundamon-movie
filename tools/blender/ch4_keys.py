@@ -8,7 +8,7 @@ import os
 out, f0, f1 = sys.argv[-3], int(sys.argv[-2]), int(sys.argv[-1])
 step = 1
 FPS = 12            # 描画は12fps。書き出し時に30fpsへ補間する
-TOTAL = 96          # 8秒
+TOTAL = int(os.environ.get('TOTAL', 96))   # 既定は8秒（12fps）
 sc = reset(res=(960, 540), fps=FPS, samples=12)
 stars()
 floor(-1.6)

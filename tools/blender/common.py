@@ -1,5 +1,5 @@
 """Blender（bpy）で場面を組むための共通部品。暗い背景・紫のアクセントは Remotion 側と合わせる。"""
-import math, random
+import math, os, random
 import bpy
 
 PURPLE = (0.545, 0.361, 0.965, 1)
@@ -105,6 +105,8 @@ def key_model(color, scale=1.0, loc=(0, 0, 0), emit=0.6):
 def render_frames(outdir, f0, f1, step=1):
     sc = bpy.context.scene
     for f in range(f0, f1 + 1, step):
+        if os.path.exists(f"{outdir}/f{f:04d}.png"):
+            continue   # 描画済みはとばす（途中から再開できる）
         sc.frame_set(f)
         sc.render.filepath = f"{outdir}/f{f:04d}.png"
         bpy.ops.render.render(write_still=True)
