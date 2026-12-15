@@ -14,7 +14,7 @@
 | A5 | README は、最初のアイデアの説明が fiatjaf.com/nostr.html にあると書いている | 現行版 | 確認済み | 同上 |
 | A6 | 作者は fiatjaf（ブラジルの開発者とされる仮名） | - | 要注意：Wikipedia の記述。本名は台本で扱わない | https://en.wikipedia.org/wiki/Nostr |
 | A7 | Wikipedia の infobox は「2020年3月」、別サイトは 2019 年開発開始説。最古コミット（A1）と合わない | - | 要注意：台本は A1 の「2020年11月」を使う | https://en.wikipedia.org/wiki/Nostr |
-| A8 | fiatjaf が「なぜ作ったか」「Mastodon や SSB のどこが不満だったか」を自分で書いた文章 | - | **未確認**。fiatjaf.com/nostr.html は引用文しか取得できなかった。ページ内の nostr-origins（2020-11-14 のチャット記録）は未読 | https://fiatjaf.com/nostr.html |
+| A8 | fiatjaf 本人が「なぜ作ったか」を書いた文章 | - | **未確認（追加調査でも取れず）**。nostr.html は引用文のみ、2020-11-14 のチャット記録は魚拓ラッパーも元URLも本文が読めなかった。README から確認できた動機は次の3点：中央サーバーに頼らない／検閲に強い（"censorship-resistant"）／暗号鍵と署名で改ざんできない。README に Mastodon・SSB への言及はない | https://github.com/nostr-protocol/nostr |
 | A9 | 「Twitter のモデレーション（投稿の管理）への不満への応答として書かれた」 | - | 要注意：Wikipedia のみ。当事者の発言では未確認。台本では「とされる」 | https://en.wikipedia.org/wiki/Nostr |
 | A10 | NIP は "Nostr Implementation Possibilities"（Nostr 実装の可能性）の略 | 現行版 | 確認済み | https://github.com/nostr-protocol/nips |
 | A11 | nips リポジトリの NIP は現在 約97件（筆者の数え。欠番あり）。NIP-04 など一部は非推奨扱い | 2026-12 | 確認済み（件数は概数） | 同上 |
