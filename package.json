@@ -1,0 +1,16 @@
+{
+  "name": "nostr-documentary",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:ch3": "remotion render src/index.ts Ch3 output/ch3_prototype_silent.mp4 --browser-executable=/opt/pw-browsers/chromium --codec=h264 --concurrency=4 --gl=swangle"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "@types/react": "^18.3.33",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "typescript": "^7.0.2"
+  }
+}
