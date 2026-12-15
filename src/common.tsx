@@ -80,7 +80,7 @@ export const ChapterCard: React.FC<{no: number; title: string; sub: string; unti
   const o = window_(t, 0.2, until - 0.3, 0.7);
   if (o <= 0.001) return null;
   return (
-    <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', opacity: o, fontFamily: FONT}}>
+    <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', opacity: o, fontFamily: FONT, background: 'rgba(11,10,20,0.88)'}}>
       <div style={{color: C.purple, fontSize: 36, letterSpacing: 10, marginBottom: 18}}>第 {no} 章</div>
       <div style={{color: C.text, fontSize: 110, fontWeight: 700, letterSpacing: 6}}>{title}</div>
       <div style={{width: 160 * appear(t, 0.5, 0.8), height: 3, background: C.purple, margin: '28px 0'}} />
