@@ -54,20 +54,22 @@ export const splitSub = (text: string): string[] => {
   return [text.slice(0, best), text.slice(best)];
 };
 
-export const Subtitle: React.FC<{tl: Timeline}> = ({tl}) => {
+export const Subtitle: React.FC<{tl: Timeline; breaks?: Record<string, string[]>}> = ({tl, breaks}) => {
   const t = useSec();
   const cur = tl.sentences.find((s) => t >= s.start - 0.05 && t <= s.end + 0.25);
   if (!cur) return null;
   const o = Math.min(appear(t, cur.start - 0.05, 0.2), 1 - appear(t, cur.end + 0.05, 0.2));
+  const lines = breaks?.[cur.id] ?? splitSub(cur.text);
+  const size = Math.min(44, Math.floor(1640 / Math.max(...lines.map((l) => l.length))));
   return (
     <div style={{position: 'absolute', left: 0, right: 0, bottom: 64, display: 'flex', justifyContent: 'center', opacity: o}}>
       <div
         style={{
           maxWidth: 1700, padding: '14px 36px', borderRadius: 14, background: 'rgba(11,10,20,0.72)',
-          color: C.text, fontFamily: FONT, fontSize: 44, lineHeight: 1.45, textAlign: 'center', fontWeight: 500,
+          color: C.text, fontFamily: FONT, fontSize: size, lineHeight: 1.45, textAlign: 'center', fontWeight: 500,
         }}
       >
-        {splitSub(cur.text).map((l, i) => (
+        {lines.map((l, i) => (
           <div key={i} style={{whiteSpace: 'nowrap'}}>{l}</div>
         ))}
       </div>

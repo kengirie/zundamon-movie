@@ -1,6 +1,7 @@
 """台本の1章ぶんを VOICEVOX で文ごとに音声化し、長さからタイムラインを作る。
 
 使い方: python3 tools/synth.py 3
+（別の台本: SCRIPT=lemon.md LEAD_IN=2 python3 tools/synth.py lemon）
 出力:   audio/ch3/<文ID>.wav, audio/ch3/narration.wav, src/data/ch3.json
 """
 import json, os, re, sys, wave, urllib.parse, urllib.request
@@ -11,7 +12,7 @@ SPEAKER = int(os.environ.get("VOICEVOX_SPEAKER", "84"))   # 青山龍星（し�
 SPEED = float(os.environ.get("VOICEVOX_SPEED", "0.95"))
 SR = 24000
 FPS = 30
-LEAD_IN = 3.6      # 章タイトルカードの長さ（ナレーションなし）
+LEAD_IN = float(os.environ.get("LEAD_IN", "3.6"))      # 章タイトルカードの長さ（ナレーションなし）
 GAP = 0.55         # 文と文のあいだの間（ま）
 TAIL = 1.8         # 章の終わりの余韻
 
@@ -48,7 +49,7 @@ def synth(text):
     return post("/synthesis", {"speaker": SPEAKER}, q)
 
 
-script = open(os.path.join(root, "script", "script.md"), encoding="utf-8").read()
+script = open(os.path.join(root, "script", os.environ.get("SCRIPT", "script.md")), encoding="utf-8").read()
 sents = re.findall(rf"^- \*\*({ch}-\d+)\*\* (.+)$", script, re.M)
 assert sents, f"章{ch}の文が見つからない"
 
@@ -73,7 +74,7 @@ narr = np.concatenate(pcm_all)
 with wave.open(os.path.join(out_dir, "narration.wav"), "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(narr.tobytes())
 
-json.dump({"chapter": int(ch), "fps": FPS, "leadIn": LEAD_IN, "total": round(total, 3),
+json.dump({"chapter": int(ch) if ch.isdigit() else ch, "fps": FPS, "leadIn": LEAD_IN, "total": round(total, 3),
            "durationInFrames": int(round(total * FPS)), "sentences": timeline},
           open(os.path.join(root, "src", "data", f"ch{ch}.json"), "w", encoding="utf-8"),
           ensure_ascii=False, indent=1)
