@@ -38,7 +38,7 @@ const Titles: React.FC = () => {
         </div>
       )}
       {foot > 0.001 && (
-        <div style={{position: 'absolute', left: 0, right: 0, bottom: 70, textAlign: 'center', opacity: foot, fontFamily: FONT, fontSize: 30, color: C.dim, textShadow: shadow}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 50, textAlign: 'center', opacity: foot, fontFamily: FONT, fontSize: 30, color: C.dim, textShadow: shadow}}>
           原文：青空文庫「檸檬」より抜粋
         </div>
       )}
