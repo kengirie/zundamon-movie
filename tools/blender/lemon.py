@@ -136,7 +136,7 @@ kl(red, t, 0); kl(blue, t, 0)
 kl(glow_l, 0, 40); kl(glow_l, T4 - 0.3, 90); kl(glow_l, T4 + 3.0, 420); kl(glow_l, tb - 0.3, 420); kl(glow_l, tb + 0.2, 0)
 kl(key, T4, 260); kl(key, T4 + 3.0, 60); kl(key, tb, 60); kl(key, tb + 3, 40)
 kl(warm, T4, 160); kl(warm, T4 + 3, 40)
-ks(FL, tb, 0.2); ks(FL, tb + 0.9, 3.2); ks(FL, tb + 1.6, 0.001)
+ks(FL, 0, 0.001); ks(FL, tb - 0.05, 0.001); ks(FL, tb, 0.2); ks(FL, tb + 0.9, 3.2); ks(FL, tb + 1.6, 0.001)
 fb.inputs['Emission Strength'].default_value = 3; fb.inputs['Emission Strength'].keyframe_insert('default_value', frame=F(tb))
 fb.inputs['Emission Strength'].default_value = 0.3; fb.inputs['Emission Strength'].keyframe_insert('default_value', frame=F(tb + 1.5))
 # 檸檬が「冴えかえる」：発光を少しずつ強める

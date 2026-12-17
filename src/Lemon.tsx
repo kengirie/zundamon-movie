@@ -32,9 +32,9 @@ const Titles: React.FC = () => {
   return (
     <>
       {head > 0.001 && (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 120, textAlign: 'center', opacity: head, fontFamily: FONT, color: C.text, textShadow: shadow}}>
-          <div style={{fontSize: 96, fontWeight: 700, letterSpacing: 24}}>檸檬</div>
-          <div style={{fontSize: 34, marginTop: 10, color: C.purpleSoft, letterSpacing: 6}}>梶井基次郎　1925年</div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 50, textAlign: 'center', opacity: head, fontFamily: FONT, color: C.text, textShadow: shadow}}>
+          <div style={{fontSize: 72, fontWeight: 700, letterSpacing: 20}}>檸檬</div>
+          <div style={{fontSize: 28, marginTop: 6, color: C.purpleSoft, letterSpacing: 6}}>梶井基次郎　1925年</div>
         </div>
       )}
       {foot > 0.001 && (
