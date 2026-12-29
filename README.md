@@ -5,7 +5,7 @@
 - `output/nostr_shorts.mp4` … 「Nostr 解説（日本のアクティブユーザー約200人）」の完成動画（約93秒）
 - `output/tech_news_20261107.mp4` … ニュース番組風「ずんだもんテックニュース 2026/11/7」（約97秒。Hacker News とはてブの話題から5本）
 - `output/bouquet_shorts.mp4` … 「配信サーバがいない静的サイトをスマホだけで表示するビューワー Bouquet」解説（約100秒。元記事：https://zenn.dev/kengirie/articles/9d4eb11d3c5cf9 ）
-- `output/rostrum_shorts.mp4` … 「サーバーサイドのないサーバーサイドレンダリング」（スライド共有サイト rostrum）解説（約110秒。元資料：同名の LT スライド、ソースコード：https://github.com/kengirie/rostrum ）
+- `output/rostrum_shorts.mp4`（BGM なし版：`output/rostrum_shorts_nobgm.mp4`） … 「サーバーサイドのないサーバーサイドレンダリング」（スライド共有サイト rostrum）解説（約110秒。元資料：同名の LT スライド、ソースコード：https://github.com/kengirie/rostrum ）
 
 ## 必要なもの
 
@@ -39,6 +39,8 @@ python make_video.py verify   # 4. 長さ・音量（-14 LUFS）・無音・口�
 ```
 
 どの原稿を使うかは `--project` で選ぶ（`nostr` / `news` / `bouquet` / `rostrum`）。例：`python make_video.py render --project news`
+
+BGM なし版も必要なときは `render` に `--no-bgm` を付ける（`output/<名前>_nobgm.mp4` も一緒にできる。効果音は残る）。
 
 話速などを変えたときは `build/<project>/settings.json` を消してから実行する（`--speed 1.25 --pause 1.0 --max-sec 100`）。
 

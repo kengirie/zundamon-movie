@@ -37,6 +37,8 @@ ap.add_argument("--project", default="nostr")
 ap.add_argument("--speed", type=float, default=1.25)
 ap.add_argument("--pause", type=float, default=1.0)
 ap.add_argument("--max-sec", type=float, default=100.0)
+ap.add_argument("--no-bgm", action="store_true",
+                help="render: BGM なし版（<名前>_nobgm.mp4）も書き出す / verify: BGM なし版を確認する")
 ARGS = ap.parse_args() if __name__ == "__main__" else None
 if ARGS:
     BUILD = os.path.join(BUILD, ARGS.project)  # プロジェクトごとに分ける
@@ -343,8 +345,14 @@ def step_render():
     music = np.pad(music, (0, total_n - len(music)))
     intervals = [(sc["start"] + PAD_PRE, sc["start"] + PAD_PRE + sc["voice"]["dur"]) for sc in tl["scenes"]]
     music *= A.duck_envelope(total_n, intervals, -8) * A.db(-17)
-    mix = voice + music
-    tmp = os.path.join(BUILD, "mix.wav")
+    gain = mux(concat, voice + music, os.path.join(BUILD, "mix.wav"), f"{tl['output']}.mp4")
+    np.save(os.path.join(BUILD, "music_level.npy"), music * gain)
+    if ARGS.no_bgm:  # ナレーションと効果音だけ
+        mux(concat, voice, os.path.join(BUILD, "mix_nobgm.wav"), f"{tl['output']}_nobgm.mp4")
+
+
+def mux(video, mix, tmp, name):
+    """音を -14 LUFS に合わせて映像に付け、output/<name> に書き出す。使った音量の倍率を返す。"""
     gain = 0.5
     for _ in range(4):
         y = np.tanh(mix * gain * 1.1) / 1.1  # やわらかいリミッター
@@ -354,14 +362,13 @@ def step_render():
             break
         gain *= A.db(-14 - lufs)
     print(f"ミックス: {lufs:.1f} LUFS, ピーク {peak:.1f} dBFS")
-    np.save(os.path.join(BUILD, "music_level.npy"), music * gain)
     os.makedirs(os.path.join(ROOT, "output"), exist_ok=True)
-    out = os.path.join(ROOT, "output", f"{tl['output']}.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", concat, "-i", tmp, "-map", "0:v",
+    out = os.path.join(ROOT, "output", name)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", tmp, "-map", "0:v",
                     "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", str(SR),
                     "-movflags", "+faststart", out], check=True)
     print("書き出し:", out)
-    return out
+    return gain
 
 
 def ffprobe_dur(path, stream):
@@ -372,16 +379,18 @@ def ffprobe_dur(path, stream):
 
 def step_verify():
     tl = timeline()
-    out = os.path.join(ROOT, "output", f"{tl['output']}.mp4")
+    out = os.path.join(ROOT, "output", f"{tl['output']}{'_nobgm' if ARGS.no_bgm else ''}.mp4")
     vd, ad = ffprobe_dur(out, "v:0"), ffprobe_dur(out, "a:0")
     print(f"映像 {vd:.3f}s / 音声 {ad:.3f}s / 差 {abs(vd - ad) * 1000:.0f}ms / タイムライン {tl['total']:.3f}s")
     lufs, peak = measure(out)
     print(f"音量: {lufs:.1f} LUFS（目標 -14）, ピーク {peak:.1f} dBFS")
-    # BGM が途中で無音になっていないか（0.5 秒ごとの BGM の音量）
-    m = np.load(os.path.join(BUILD, "music_level.npy"))
-    win = SR // 2
-    lv = [20 * np.log10(np.sqrt(np.mean(m[i:i + win] ** 2)) + 1e-9) for i in range(SR, len(m) - 2 * SR, win)]
-    print(f"BGM の音量（最初の1秒・最後の2秒のフェード以外）: 最小 {min(lv):.1f} dBFS, 最大 {max(lv):.1f} dBFS")
+    if ARGS.no_bgm:
+        print("BGM なし版（シーンの間の無音は正常）")
+    else:  # BGM が途中で無音になっていないか（0.5 秒ごとの BGM の音量）
+        m = np.load(os.path.join(BUILD, "music_level.npy"))
+        win = SR // 2
+        lv = [20 * np.log10(np.sqrt(np.mean(m[i:i + win] ** 2)) + 1e-9) for i in range(SR, len(m) - 2 * SR, win)]
+        print(f"BGM の音量（最初の1秒・最後の2秒のフェード以外）: 最小 {min(lv):.1f} dBFS, 最大 {max(lv):.1f} dBFS")
     # 書き出した動画の音声に途切れ（無音）がないか
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", out, "-af",
                         "silencedetect=noise=-50dB:d=0.3", "-f", "null", "-"], capture_output=True, text=True).stderr

@@ -183,7 +183,6 @@ SCENES = [
             ("ソースコードは、GitHubで公開中なのだ！", [
                 Card(["GitHub：kengirie/rostrum"], y=620, h=130, size=52,
                      anim="pop", se="pon", jump=True),
-                T("[m]元資料：LT「サーバーサイドのない[/]\n[m]サーバーサイドレンダリング」（kengirie）[/]", y=790, size=36, se=None),
             ]),
         ],
     ),
