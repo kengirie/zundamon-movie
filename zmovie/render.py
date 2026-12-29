@@ -295,7 +295,125 @@ def fig_phone_flow(stage, h, t):
     return im
 
 
-FIGS = {"relays": fig_relays, "phone_flow": fig_phone_flow}
+class _Pen:
+    """図の部品（箱・矢印・HTML ファイル・パソコン・プレビューカード）をまとめたもの。"""
+
+    DIM = (90, 100, 130)
+
+    def __init__(self, h, t):
+        self.w, self.t = X1 - X0, t
+        self.im = Image.new("RGBA", (self.w, h), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.im)
+
+    def text(self, x, y, s, size, col="w", bold=False):
+        f = font(size, bold)
+        fill = COLORS[col] if isinstance(col, str) else col
+        self.d.text((x - f.getlength(s) / 2, y), s, font=f, fill=fill)
+
+    def box(self, x0, y0, x1, y1, col):
+        c = COLORS[col] if isinstance(col, str) else col
+        self.d.rounded_rectangle([x0, y0, x1, y1], 22, fill=(32, 46, 96, 255), outline=c, width=5)
+
+    def arrow(self, p, q, col, moving=False):
+        c = COLORS[col] if isinstance(col, str) else col
+        self.d.line([p, q], fill=c, width=7)
+        ang = math.atan2(q[1] - p[1], q[0] - p[0])
+        for sg in (-1, 1):
+            a = ang + math.pi + sg * 0.5
+            self.d.line([q, (q[0] + 26 * math.cos(a), q[1] + 26 * math.sin(a))], fill=c, width=7)
+        if moving:
+            for k in range(2):
+                u = (self.t * 0.9 + k * 0.5) % 1.0
+                x, y = p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u
+                self.d.ellipse([x - 11, y - 11, x + 11, y + 11], fill=COLORS["y"])
+
+    def html(self, x, y, on=True):
+        """HTML ファイル（左上 x,y、幅 110 高さ 130）"""
+        c = COLORS["w"] if on else self.DIM
+        self.d.polygon([(x, y), (x + 78, y), (x + 110, y + 32), (x + 110, y + 130), (x, y + 130)],
+                       fill=(18, 24, 50, 255), outline=c, width=5)
+        self.d.rectangle([x - 8, y + 48, x + 100, y + 98], fill=(210, 50, 45) if on else self.DIM)
+        self.text(x + 46, y + 50, "HTML", 34, "w", True)
+
+    def card(self, x, y, w, h):
+        """プレビューカード（1 枚目の画像＋題名）"""
+        self.d.rounded_rectangle([x, y, x + w, y + h], 16, fill=(245, 247, 255), outline=COLORS["g"], width=5)
+        ih = int(h * 0.64)
+        self.d.rectangle([x + 14, y + 14, x + w - 14, y + ih], fill=(92, 214, 255))
+        self.d.polygon([(x + w * .2, y + ih), (x + w * .42, y + ih * .45), (x + w * .6, y + ih),
+                        ], fill=(20, 120, 190))
+        self.d.polygon([(x + w * .45, y + ih), (x + w * .66, y + ih * .6), (x + w * .85, y + ih)], fill=(20, 90, 160))
+        for k, r in enumerate((0.7, 0.45)):
+            yy = y + ih + (h - ih) * (0.35 + 0.33 * k)
+            self.d.line([x + 18, yy, x + w * r, yy], fill=(60, 70, 110), width=max(6, h // 24))
+
+
+def fig_ssr(stage, h, t):
+    """ふつうの SSR。stage1: リクエスト / 2: サーバーが HTML を生成 / 3: 完成品を返す"""
+    g = _Pen(h, t)
+    sx, cx = 150, g.w - 150
+    g.box(sx - 145, 230, sx + 145, 460, "y" if stage >= 2 else "w")
+    g.text(sx, 245, "サーバー", 44, "y" if stage >= 2 else "w", True)
+    for k in range(3):
+        g.d.rounded_rectangle([sx - 100, 318 + k * 42, sx + 100, 348 + k * 42], 8, outline=COLORS["m"], width=4)
+        g.d.ellipse([sx + 68, 326 + k * 42, sx + 82, 340 + k * 42], fill=COLORS["g"])
+    g.box(cx - 145, 230, cx + 145, 460, "g" if stage == 3 else "w")
+    g.text(cx, 245, "見る人", 44, "g" if stage == 3 else "w", True)
+    if stage == 3:
+        g.html(cx - 50, 315)
+    mid = g.w // 2
+    g.text(mid, 235, "リクエスト", 34, "c")
+    g.arrow((cx - 165, 300), (sx + 165, 300), "c", stage == 1)
+    if stage >= 2:
+        g.html(sx - 50, 20)
+        g.text(sx + 175, 60, "その場で生成", 32, "y")
+        g.d.line([sx, 160, sx, 222], fill=COLORS["y"], width=7)
+    if stage == 3:
+        g.arrow((sx + 165, 390), (cx - 165, 390), "g", True)
+        g.text(mid, 405, "完成した", 34, "g")
+        g.text(mid, 445, "HTML", 34, "g")
+    return g.im
+
+
+def fig_nossr(stage, h, t):
+    """サーバーサイドのない SSR。stage1: 投稿者のパソコン / 2: HTML 生成 / 3: 預ける / 4: 見る人に届く"""
+    g = _Pen(h, t)
+    bx = 300  # 左側の箱の右端までの中心
+    rows = [(0, "投稿する人のパソコン", "ブラウザの中で作る", "p", 1),
+            (270, "静的ホスト", "置いて配るだけ", "y", 3),
+            (540, "見る人・クローラ", "完成品を受け取る", "g", 4)]
+    for y, name, sub, col, st in rows:
+        on = stage >= st
+        g.box(4, y + 4, 596, y + 170, col if on else g.DIM)
+        g.text(bx, y + 24, name, 46, col if on else g.DIM, True)
+        g.text(bx, y + 98, sub, 36, "w" if on else g.DIM)
+    g.arrow((bx, 180), (bx, 264), "w" if stage >= 3 else g.DIM, stage == 3)
+    g.arrow((bx, 450), (bx, 534), "w" if stage >= 4 else g.DIM, stage == 4)
+    if stage >= 2:
+        g.html(680, 22)
+        g.text(735, 158, "ここで生成", 32, "p")
+    if stage >= 3:
+        g.html(680, 292)
+        g.text(735, 428, "そのまま保管", 32, "y")
+    if stage >= 4:
+        g.card(625, 548, 220, 160)
+    return g.im
+
+
+def fig_preview(stage, h, t):
+    """SNS の投稿。stage1: リンクだけ / 2: プレビューカードが出る"""
+    g = _Pen(h, t)
+    g.box(4, 4, g.w - 4, h - 4, "w")
+    g.d.ellipse([34, 32, 104, 102], fill=COLORS["p"])
+    f = font(38)
+    g.d.text((130, 42), "https://…/my-slide", font=f, fill=COLORS["c"])
+    if stage >= 2:
+        g.card(130, 120, g.w - 260, h - 150)
+    return g.im
+
+
+FIGS = {"relays": fig_relays, "phone_flow": fig_phone_flow, "ssr": fig_ssr, "nossr": fig_nossr,
+        "preview": fig_preview}
 
 
 # ---------------------------------------------------------------- 固定部分

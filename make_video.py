@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import Pool
 
 import numpy as np
@@ -22,7 +23,7 @@ from PIL import Image
 
 from zmovie import audio as A
 from zmovie import render as R
-from zmovie.voice import SR, synth_scene
+from zmovie.voice import SR, scene_duration, synth_scene
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(ROOT, "build")
@@ -51,9 +52,10 @@ def load_project(name):
 def build_timeline(project, speed, pause):
     P = load_project(project)
     scenes, gt = [], 0.0
-    for si, sc in enumerate(P.SCENES):
-        v = synth_scene([p[0] for p in sc["parts"]], P.READINGS, speed, pause,
-                        os.path.join(BUILD, "voice"))
+    with ThreadPoolExecutor(2) as ex:  # VOICEVOX は 1 件で約 2 コア使うので 2 並列まで
+        voices = list(ex.map(lambda sc: synth_scene([p[0] for p in sc["parts"]], P.READINGS, speed, pause,
+                                                    os.path.join(BUILD, "voice")), P.SCENES))
+    for si, (sc, v) in enumerate(zip(P.SCENES, voices)):
         nfr = int(round((PAD_PRE + v["dur"] + PAD_POST) * R.FPS))
         dur = nfr / R.FPS
         items = []
@@ -77,19 +79,31 @@ def build_timeline(project, speed, pause):
                 nchips=nchips, output=P.OUTPUT_NAME, speed=speed, pause=pause)
 
 
+def estimate_total(project, speed, pause):
+    """合成せずに全体の長さ（秒）を計算する。"""
+    P = load_project(project)
+    return sum(round((PAD_PRE + scene_duration([p[0] for p in sc["parts"]], P.READINGS, speed, pause)
+                      + PAD_POST) * R.FPS) / R.FPS for sc in P.SCENES)
+
+
 def fit_length(project):
-    """長さが目標を超えたら pauseLengthScale → 話速 の順に調整する。"""
+    """長さが目標を超えたら pauseLengthScale → 話速 の順に調整する。
+
+    調整中は長さの計算だけを行い、決まった設定で 1 回だけ合成する。
+    """
     speed, pause = ARGS.speed, ARGS.pause
     log = []
-    tl = build_timeline(project, speed, pause)
-    while tl["total"] > ARGS.max_sec and pause > 0.5:
+    total = estimate_total(project, speed, pause)
+    print(f"調整前の長さ: {total:.1f} 秒（目標 {ARGS.max_sec:.0f} 秒以内）")
+    while total > ARGS.max_sec and pause > 0.5:
         pause = round(pause - 0.1, 2)
         log.append(f"pauseLengthScale を {pause} に")
-        tl = build_timeline(project, speed, pause)
-    while tl["total"] > ARGS.max_sec and speed < 1.3:
+        total = estimate_total(project, speed, pause)
+    while total > ARGS.max_sec and speed < 1.3:
         speed = round(speed + 0.01, 2)
         log.append(f"話速を {speed} に")
-        tl = build_timeline(project, speed, pause)
+        total = estimate_total(project, speed, pause)
+    tl = build_timeline(project, speed, pause)
     tl["adjust_log"] = log
     return tl
 

@@ -6,6 +6,7 @@ import os
 import urllib.parse
 import urllib.request
 import wave
+from functools import lru_cache
 
 import numpy as np
 
@@ -23,8 +24,13 @@ def _post(path, params, body=None):
         return r.read()
 
 
+@lru_cache(None)
+def _audio_query_raw(text):
+    return _post("/audio_query", {"text": text, "speaker": SPEAKER})
+
+
 def audio_query(text):
-    return json.loads(_post("/audio_query", {"text": text, "speaker": SPEAKER}))
+    return json.loads(_audio_query_raw(text))
 
 
 def apply_readings(text, readings):
@@ -56,6 +62,13 @@ def phrase_times(query):
     return out, total
 
 
+def scene_duration(parts, readings, speed, pause_scale):
+    """合成せずに、ナレーションの長さ（秒）を計算する（長さ調整用）。"""
+    q = audio_query("".join(apply_readings(p, readings) for p in parts))
+    q.update(speedScale=speed, pauseLengthScale=pause_scale, prePhonemeLength=0.1, postPhonemeLength=0.1)
+    return phrase_times(q)[1]
+
+
 def synth_scene(parts, readings, speed, pause_scale, cache_dir):
     """parts: ナレーション文字列のリスト（区切りごと）。
 
@@ -72,8 +85,10 @@ def synth_scene(parts, readings, speed, pause_scale, cache_dir):
     os.makedirs(cache_dir, exist_ok=True)
     path = os.path.join(cache_dir, f"{key}.wav")
     if not os.path.exists(path):
-        with open(path, "wb") as f:
-            f.write(_post("/synthesis", {"speaker": SPEAKER}, q))
+        data = _post("/synthesis", {"speaker": SPEAKER}, q)
+        with open(path + ".tmp", "wb") as f:  # 途中で止まっても壊れた wav を残さない
+            f.write(data)
+        os.replace(path + ".tmp", path)
     with wave.open(path) as w:
         assert w.getframerate() == SR
         pcm = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
