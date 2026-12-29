@@ -5,7 +5,7 @@
 - `output/nostr_shorts.mp4` … 「Nostr 解説（日本のアクティブユーザー約200人）」の完成動画（約93秒）
 - `output/tech_news_20261107.mp4` … ニュース番組風「ずんだもんテックニュース 2026/11/7」（約97秒。Hacker News とはてブの話題から5本）
 - `output/bouquet_shorts.mp4` … 「配信サーバがいない静的サイトをスマホだけで表示するビューワー Bouquet」解説（約100秒。元記事：https://zenn.dev/kengirie/articles/9d4eb11d3c5cf9 ）
-- `output/rostrum_shorts.mp4` … 「サーバーサイドのないサーバーサイドレンダリング」（スライド共有サイト rostrum）解説（約99秒。元資料：同名の LT スライド、ソースコード：https://github.com/kengirie/rostrum ）
+- `output/rostrum_shorts.mp4` … 「サーバーサイドのないサーバーサイドレンダリング」（スライド共有サイト rostrum）解説（約110秒。元資料：同名の LT スライド、ソースコード：https://github.com/kengirie/rostrum ）
 
 ## 必要なもの
 
