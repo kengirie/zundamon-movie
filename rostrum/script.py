@@ -2,8 +2,9 @@
 
 元資料: LT スライド「サーバーサイドのないサーバーサイドレンダリング」（rostrum.pdf、kengirie）
 補足  : https://github.com/kengirie/rostrum の README.md と Abstract.md
-弱点  : スライドは「弱点あり」とだけ書かれている。中身は作者本人から「NIP-5A の URL がわけのわからない
-        文字列になること」。画面の URL は README.md に載っている rostrum 自身の nsite の実物
+弱点  : スライドは「弱点あり」とだけ書かれている。中身は作者本人から「NIP-5A の URL」。URL の形式は仕様書
+        https://github.com/nostr-protocol/nips/blob/master/5A.md の Named Sites / Address Formats による。
+        画面の URL は README.md に載っている rostrum 自身の nsite の実物
 
 色分け（色数をしぼる）:
   w = 白  : 基本
@@ -144,22 +145,24 @@ SCENES = [
             ]),
         ],
     ),
-    # 7. 弱点
+    # 7. 弱点（NIP-5A の named site の URL 形式: <pubkeyB36 50文字><dTag 1〜13文字>.<ホスト>）
     dict(
         name="weak", chip=7, title="弱点はURL",
         parts=[
-            ("弱点は、URLが長くて分かりにくいこと。", [
+            ("弱点は、URLが長くて読みにくいこと。", [
+                T("[m]例：rostrum自身のURL[/]", y=265, size=38, se=None),
                 Card(["[m]https://[/][r]39ohbfiu1ziyvxhwqdkl[/]", "[r]upc0yrc4mcgmjpfe3w6vvz1gp6[/]",
-                      "[r]wg7h[/]slides[m].nwb.tf[/]"], y=290, h=290, size=50, se="boo"),
+                      "[r]wg7h[/]slides[m].nwb.tf[/]"], y=325, h=235, size=50, se="boo"),
             ]),
-            ("サイトの公開に使うNIP-5Aという仕様では、", [
-                T("NIP-5A[m]＝Nostrでサイトを公開する仕様[/]", y=630, size=40),
+            ("NIP-5Aの形式では、先頭の50文字が、公開した人の公開鍵。", [
+                T("NIP-5A[m]＝Nostrでサイトを公開する仕様[/]", y=570, size=38, se=None),
+                Card(["[r]先頭の50文字[/]＝公開した人の公開鍵", "[m]公開鍵＝NostrでのID[/]"], y=635, h=165, size=46),
             ]),
-            ("投稿者の公開鍵が、URLに入る。", [
-                Card(["[r]赤い部分[/]は投稿者の公開鍵", "[m]公開鍵＝NostrでのID[/]"], y=720, h=210, size=52),
+            ("そのうしろに付ける名前は、13文字まで。", [
+                Card(["うしろの名前は13文字まで", "[m]英小文字・数字・ハイフンだけ[/]"], y=820, h=165, size=46),
             ]),
-            ("だから、意味の分からない文字が並んでしまうのだ。", [
-                T("意味の分からない文字が並ぶ", y=980, size=54),
+            ("しかも、日本語は使えないのだ。", [
+                T("日本語の名前は付けられない", y=1015, size=50),
             ]),
         ],
     ),
