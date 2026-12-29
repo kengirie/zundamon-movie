@@ -6,6 +6,8 @@
 - `output/tech_news_20261107.mp4` … ニュース番組風「ずんだもんテックニュース 2026/11/7」（約97秒。Hacker News とはてブの話題から5本）
 - `output/bouquet_shorts.mp4` … 「配信サーバがいない静的サイトをスマホだけで表示するビューワー Bouquet」解説（約100秒。元記事：https://zenn.dev/kengirie/articles/9d4eb11d3c5cf9 ）
 - `output/rostrum_shorts.mp4`（BGM なし版：`output/rostrum_shorts_nobgm.mp4`） … 「サーバーサイドのないサーバーサイドレンダリング」（スライド共有サイト rostrum）解説（約110秒。元資料：同名の LT スライド、ソースコード：https://github.com/kengirie/rostrum ）
+- `output/rostrum_60s.mp4` … 上の rostrum 解説を 60 秒以下にまとめた版
+- `output/rostrum_part1.mp4` / `output/rostrum_part2.mp4` … rostrum 解説を前編・後編（それぞれ 60 秒以下）に分けた版（3 本とも `_nobgm.mp4` が BGM なし版）
 
 ## 必要なもの
 
@@ -38,7 +40,7 @@ python make_video.py render   # 3. output/<名前>.mp4 に書き出し
 python make_video.py verify   # 4. 長さ・音量（-14 LUFS）・無音・口パクを確認
 ```
 
-どの原稿を使うかは `--project` で選ぶ（`nostr` / `news` / `bouquet` / `rostrum`）。例：`python make_video.py render --project news`
+どの原稿を使うかは `--project` で選ぶ（`nostr` / `news` / `bouquet` / `rostrum` / `rostrum_60s` / `rostrum_part1` / `rostrum_part2`）。例：`python make_video.py render --project news`
 
 BGM なし版も必要なときは `render` に `--no-bgm` を付ける（`output/<名前>_nobgm.mp4` も一緒にできる。効果音は残る）。
 
@@ -54,6 +56,7 @@ BGM なし版も必要なときは `render` に `--no-bgm` を付ける（`outpu
 | `news/script.py` | テックニュース 2026/11/7 の原稿と画面構成 |
 | `bouquet/script.py` | Bouquet 解説の原稿と画面構成 |
 | `rostrum/script.py` | rostrum（サーバーサイドのない SSR）解説の原稿と画面構成 |
+| `rostrum_60s/`・`rostrum_part1/`・`rostrum_part2/` の `script.py` | 60 秒以下のまとめ版・前編・後編の原稿（`rostrum/script.py` のシーンを再利用。`--max-sec 59.5` で合成） |
 | `zmovie/voice.py` | VOICEVOX で合成し、アクセント句ごとのタイミングから文字を出す時刻を求める |
 | `zmovie/render.py` | Pillow で1コマずつ描く（文字・カード・図・進行バー・立ち絵） |
 | `zmovie/audio.py` | ローファイ調 BGM と効果音（文字・ポン・キラン・ブー）をプログラムで合成 |
